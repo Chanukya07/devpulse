@@ -40,65 +40,48 @@ export function Donut({ data, size = 180 }: { data: Language[]; size?: number })
 export function Bars({
   data,
   height = 160,
-  color = "url(#barGradient)",
   every = 1,
   label,
 }: {
   data: { label: string; value: number }[];
   height?: number;
-  color?: string;
   every?: number;
   label: string;
 }) {
   const max = Math.max(1, ...data.map((d) => d.value));
-  const w = 600;
-  const chartH = height - 24;
-  const gap = 6;
-  const bw = (w - gap * (data.length - 1)) / Math.max(1, data.length);
   return (
-    <svg viewBox={`0 0 ${w} ${height}`} className="h-auto w-full" role="img" aria-label={label} preserveAspectRatio="none">
-      <defs>
-        <linearGradient id="barGradient" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="#8b5cf6" />
-          <stop offset="100%" stopColor="#6366f1" />
-        </linearGradient>
-      </defs>
-      {[0.25, 0.5, 0.75, 1].map((t) => (
-        <line
-          key={t}
-          x1="0"
-          x2={w}
-          y1={chartH - chartH * t}
-          y2={chartH - chartH * t}
-          className="stroke-zinc-200 dark:stroke-zinc-800"
-          strokeDasharray="3 4"
-        />
-      ))}
-      {data.map((d, i) => {
-        const h = d.value === 0 ? 2 : Math.max(4, (d.value / max) * (chartH - 8));
-        const x = i * (bw + gap);
-        return (
-          <g key={d.label + i}>
-            <rect
-              x={x}
-              y={chartH - h}
-              width={bw}
-              height={h}
-              rx={Math.min(6, bw / 3)}
-              fill={d.value === 0 ? undefined : color}
-              className={d.value === 0 ? "fill-zinc-200 dark:fill-zinc-800" : undefined}
-            >
-              <title>{`${d.label}: ${d.value}`}</title>
-            </rect>
-            {i % every === 0 && (
-              <text x={x + bw / 2} y={height - 6} textAnchor="middle" className="fill-zinc-500 text-[11px]">
-                {d.label}
-              </text>
+    <figure aria-label={label} className="w-full">
+      <div className="relative flex items-end gap-1.5 sm:gap-2" style={{ height }}>
+        {[0.25, 0.5, 0.75, 1].map((t) => (
+          <div
+            key={t}
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 border-t border-dashed border-zinc-200 dark:border-zinc-800"
+            style={{ bottom: `${t * 100}%` }}
+          />
+        ))}
+        {data.map((d, i) => (
+          <div key={d.label + i} className="group relative flex h-full flex-1 items-end" title={`${d.label}: ${d.value}`}>
+            <div
+              className={`w-full rounded-t-md transition-opacity group-hover:opacity-80 ${d.value === 0 ? "bg-zinc-200 dark:bg-zinc-800" : "bg-gradient-to-t from-indigo-500 to-violet-500"}`}
+              style={{ height: d.value === 0 ? 2 : `${Math.max(3, (d.value / max) * 100)}%` }}
+            />
+            {d.value > 0 && (
+              <span className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 rounded bg-zinc-900 px-1.5 py-0.5 text-[11px] text-white opacity-0 transition group-hover:opacity-100 dark:bg-zinc-100 dark:text-zinc-900">
+                {d.value}
+              </span>
             )}
-          </g>
-        );
-      })}
-    </svg>
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 flex gap-1.5 sm:gap-2">
+        {data.map((d, i) => (
+          <div key={d.label + i} className="flex-1 truncate text-center text-[11px] text-zinc-500">
+            {i % every === 0 ? d.label : ""}
+          </div>
+        ))}
+      </div>
+    </figure>
   );
 }
 

@@ -2,7 +2,7 @@
 
 **Turn any GitHub profile into a shareable developer report card.**
 
-Live: https://devpulse-zekieen.vercel.app
+Live: https://devpulse-ivory-three.vercel.app
 
 DevPulse takes a GitHub username and builds a one-page report: profile details, headline stats, a language breakdown, the most starred repositories, 13 weeks of public activity, repositories created per year, and an overall 0 to 100 developer score. Every report has its own URL and a generated social preview image, so it looks good when shared on LinkedIn or X. You can also compare two developers side by side.
 

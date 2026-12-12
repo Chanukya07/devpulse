@@ -29,6 +29,32 @@ function Empty({ children }: { children: React.ReactNode }) {
   return <p className="py-8 text-center text-sm text-zinc-500">{children}</p>;
 }
 
+function Highlights({ report }: { report: Report }) {
+  const { languages, topRepos, stats, activity } = report;
+  const topLang = languages.find((l) => l.name !== "Other");
+  const best = topRepos[0];
+  const busiest = [...activity.weeks].sort((a, b) => b.value - a.value)[0];
+  const items = [
+    { label: "Main language", value: topLang ? `${topLang.name} · ${topLang.percent.toFixed(0)}%` : "—" },
+    { label: "Best project", value: best ? `${best.name} · ★ ${compact(best.stars)}` : "—" },
+    { label: "Stars per repo", value: stats.originalRepos ? compact(Math.round(stats.totalStars / stats.originalRepos)) : "0" },
+    { label: "Busiest week", value: busiest && busiest.value ? `${busiest.label} · ${busiest.value} events` : "—" },
+  ];
+  return (
+    <div className="card col-span-2 !p-4 sm:col-span-3">
+      <div className="text-xs font-medium uppercase tracking-wide text-zinc-500">Highlights</div>
+      <dl className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+        {items.map((i) => (
+          <div key={i.label} className="flex items-baseline justify-between gap-3 border-b border-zinc-100 pb-2 last:border-0 dark:border-zinc-800 sm:[&:nth-last-child(2)]:border-0">
+            <dt className="text-sm text-zinc-500">{i.label}</dt>
+            <dd className="truncate text-sm font-medium">{i.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 export function ReportView({ report }: { report: Report }) {
   const { user, stats, score, languages, topRepos, activity, reposPerYear } = report;
   const now = new Date(report.fetchedAt).getTime();
@@ -99,6 +125,7 @@ export function ReportView({ report }: { report: Report }) {
           <Stat label="Total forks" value={compact(stats.totalForks)} hint="of their projects" />
           <Stat label="Active days" value={String(activity.activeDays)} hint="last 13 weeks" />
           <Stat label="Last active" value={activity.lastActive ? relativeDays(activity.lastActive, now) : "—"} hint="public activity" />
+          <Highlights report={report} />
         </div>
       </div>
 
