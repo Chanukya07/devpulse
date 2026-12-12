@@ -7,7 +7,7 @@ const FEATURES = [
   { title: "Developer score", body: "A 0 to 100 score built from impact, community, activity, portfolio, versatility and tenure." },
   { title: "Language mix", body: "See which languages power a developer's original work, at a glance." },
   { title: "Best repositories", body: "The most starred projects, with stars, forks and topics." },
-  { title: "Recent activity", body: "Thirteen weeks of public activity, broken down by pushes, PRs, reviews and more." },
+  { title: "Recent activity", body: "Daily public activity for the last month, broken down by pushes, PRs, reviews and more." },
   { title: "Head to head", body: "Compare two developers side by side and see who leads in each area." },
   { title: "Made to share", body: "Every report has its own link and a social preview image for LinkedIn and X." },
 ];

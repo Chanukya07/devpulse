@@ -76,7 +76,7 @@ export function Bars({
       </div>
       <div className="mt-2 flex gap-1.5 sm:gap-2">
         {data.map((d, i) => (
-          <div key={d.label + i} className="flex-1 truncate text-center text-[11px] text-zinc-500">
+          <div key={d.label + i} className="flex min-w-0 flex-1 justify-center whitespace-nowrap text-[11px] text-zinc-500">
             {i % every === 0 ? d.label : ""}
           </div>
         ))}

@@ -62,7 +62,9 @@ export type Report = {
   topRepos: Repo[];
   reposPerYear: { label: string; value: number }[];
   activity: {
-    weeks: { label: string; value: number }[];
+    daily: { label: string; value: number }[];
+    truncated: boolean;
+    since: string | null;
     byType: { label: string; value: number }[];
     events: number;
     activeDays: number;

@@ -4,14 +4,14 @@
 
 Live: https://devpulse-ivory-three.vercel.app
 
-DevPulse takes a GitHub username and builds a one-page report: profile details, headline stats, a language breakdown, the most starred repositories, 13 weeks of public activity, repositories created per year, and an overall 0 to 100 developer score. Every report has its own URL and a generated social preview image, so it looks good when shared on LinkedIn or X. You can also compare two developers side by side.
+DevPulse takes a GitHub username and builds a one-page report: profile details, headline stats, a language breakdown, the most starred repositories, a daily activity chart for the last 30 days, repositories created per year, and an overall 0 to 100 developer score. Every report has its own URL and a generated social preview image, so it looks good when shared on LinkedIn or X. You can also compare two developers side by side.
 
 ## Features
 
 - **Report pages** at `/u/<username>` with avatar, bio, location, company and links
 - **DevPulse score** (0 to 100, graded D to S) built from six weighted signals:
   impact (stars, 30%), community (followers, 20%), recent activity (20%), portfolio size (15%), language versatility (10%) and tenure (5%)
-- **Charts** drawn as lightweight server-rendered SVG: language donut, weekly activity bars, activity by type, repositories per year
+- **Charts** drawn as lightweight server-rendered SVG: language donut, daily activity bars, activity by type, repositories per year
 - **Compare** two developers at `/compare?a=<user>&b=<user>`
 - **Dynamic Open Graph images** for every report (`/u/<username>/opengraph-image`)
 - **JSON API** at `/api/report/<username>`

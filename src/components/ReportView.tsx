@@ -33,12 +33,12 @@ function Highlights({ report }: { report: Report }) {
   const { languages, topRepos, stats, activity } = report;
   const topLang = languages.find((l) => l.name !== "Other");
   const best = topRepos[0];
-  const busiest = [...activity.weeks].sort((a, b) => b.value - a.value)[0];
+  const busiest = [...activity.daily].sort((a, b) => b.value - a.value)[0];
   const items = [
     { label: "Main language", value: topLang ? `${topLang.name} · ${topLang.percent.toFixed(0)}%` : "—" },
     { label: "Best project", value: best ? `${best.name} · ★ ${compact(best.stars)}` : "—" },
     { label: "Stars per repo", value: stats.originalRepos ? compact(Math.round(stats.totalStars / stats.originalRepos)) : "0" },
-    { label: "Busiest week", value: busiest && busiest.value ? `${busiest.label} · ${busiest.value} events` : "—" },
+    { label: "Busiest day", value: busiest && busiest.value ? `${busiest.label} · ${busiest.value} events` : "—" },
   ];
   return (
     <div className="card col-span-2 !p-4 sm:col-span-3">
@@ -149,11 +149,20 @@ export function ReportView({ report }: { report: Report }) {
             <Empty>No languages detected in public repositories.</Empty>
           )}
         </Section>
-        <Section title="Recent activity" subtitle={`${activity.events} public events over the last 13 weeks`} className="lg:col-span-3">
+        <Section
+          title="Recent activity"
+          subtitle={
+            activity.truncated && activity.since
+              ? `Latest ${activity.events} public events, since ${new Date(activity.since).toLocaleDateString("en", { month: "short", day: "numeric", timeZone: "UTC" })}`
+              : `${activity.events} public events over the last 13 weeks`
+          }
+          className="lg:col-span-3"
+        >
           {activity.events ? (
             <div className="grid gap-6 md:grid-cols-5">
               <div className="md:col-span-3">
-                <Bars data={activity.weeks} every={3} label="Weekly public activity" />
+                <Bars data={activity.daily} every={7} label="Daily public activity, last 30 days" />
+                <p className="mt-1 text-center text-xs text-zinc-500">Events per day, last 30 days</p>
               </div>
               <div className="md:col-span-2">
                 <HBars data={activity.byType.slice(0, 6)} />
@@ -188,7 +197,7 @@ export function ReportView({ report }: { report: Report }) {
                     ))}
                   </div>
                 )}
-                <div className="mt-3 flex items-center gap-4 text-xs text-zinc-500">
+                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 whitespace-nowrap text-xs text-zinc-500">
                   {r.language && (
                     <span className="flex items-center gap-1.5">
                       <span className="h-2.5 w-2.5 rounded-full" style={{ background: r.color }} />

@@ -76,7 +76,7 @@ const EVENT_LABELS: Record<string, string> = {
   ReleaseEvent: "Releases",
 };
 
-export function buildReport(user: GhUser, repos: GhRepo[], events: GhEvent[], now = Date.now()): Report {
+export function buildReport(user: GhUser, repos: GhRepo[], events: GhEvent[], now = Date.now(), eventCap = 100): Report {
   const owned = repos.filter((r) => !r.fork);
   const totalStars = owned.reduce((s, r) => s + r.stargazers_count, 0);
   const totalForks = owned.reduce((s, r) => s + r.forks_count, 0);
@@ -118,26 +118,26 @@ export function buildReport(user: GhUser, repos: GhRepo[], events: GhEvent[], no
   }
   const reposPerYear = [...perYear.entries()].map(([y, value]) => ({ label: String(y), value }));
 
-  // Public activity over the last 13 weeks.
+  // Public activity: active days over the last 13 weeks, and a daily chart for the last 30 days.
   const windowStart = now - 13 * 7 * DAY;
   const recent = events.filter((e) => +new Date(e.created_at) >= windowStart);
-  const weeks = Array.from({ length: 13 }, (_, i) => {
-    const start = windowStart + i * 7 * DAY;
-    return {
-      label: new Date(start).toLocaleDateString("en", { month: "short", day: "numeric", timeZone: "UTC" }),
-      value: 0,
-    };
-  });
+  const today = Math.floor(now / DAY) * DAY;
+  const daily = Array.from({ length: 30 }, (_, i) => ({
+    label: new Date(today - (29 - i) * DAY).toLocaleDateString("en", { month: "short", day: "numeric", timeZone: "UTC" }),
+    value: 0,
+  }));
   const days = new Set<string>();
   const types = new Map<string, number>();
   for (const e of recent) {
     const t = +new Date(e.created_at);
-    const idx = Math.min(12, Math.floor((t - windowStart) / (7 * DAY)));
-    weeks[idx].value++;
+    const idx = 29 - Math.floor((today - Math.floor(t / DAY) * DAY) / DAY);
+    if (idx >= 0 && idx < 30) daily[idx].value++;
     days.add(e.created_at.slice(0, 10));
     const label = EVENT_LABELS[e.type] ?? "Other";
     types.set(label, (types.get(label) ?? 0) + 1);
   }
+  const oldest = events.length ? events[events.length - 1].created_at : null;
+  const truncated = events.length >= eventCap && oldest !== null && +new Date(oldest) > windowStart;
   const byType = [...types.entries()].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
 
   const accountYears = (now - +new Date(user.created_at)) / (365.25 * DAY);
@@ -180,7 +180,9 @@ export function buildReport(user: GhUser, repos: GhRepo[], events: GhEvent[], no
     topRepos,
     reposPerYear,
     activity: {
-      weeks,
+      daily,
+      truncated,
+      since: truncated ? oldest : null,
       byType,
       events: recent.length,
       activeDays: days.size,
@@ -201,8 +203,10 @@ async function fetchRepos(login: string, total: number): Promise<GhRepo[]> {
   return results.flat();
 }
 
+const eventPages = () => (process.env.GITHUB_TOKEN ? 3 : 1);
+
 async function fetchEvents(login: string): Promise<GhEvent[]> {
-  const pages = process.env.GITHUB_TOKEN ? 3 : 1;
+  const pages = eventPages();
   const out: GhEvent[] = [];
   for (let page = 1; page <= pages; page++) {
     const batch = await gh<GhEvent[]>(`/users/${login}/events/public?per_page=100&page=${page}`);
@@ -225,7 +229,7 @@ export async function getReport(username: string): Promise<ReportResult> {
     const user = await gh<GhUser>(`/users/${encodeURIComponent(username)}`);
     const [repos, events] = await Promise.all([fetchRepos(user.login, user.public_repos), fetchEvents(user.login)]);
     cacheLife("hours");
-    return { ok: true, report: buildReport(user, repos, events) };
+    return { ok: true, report: buildReport(user, repos, events, Date.now(), eventPages() * 100) };
   } catch (err) {
     const status = err instanceof GitHubError ? err.status : 500;
     if (status === 404) {
