@@ -63,7 +63,7 @@ export function Bars({
         {data.map((d, i) => (
           <div key={d.label + i} className="group relative flex h-full flex-1 items-end" title={`${d.label}: ${d.value}`}>
             <div
-              className={`w-full rounded-t-md transition-opacity group-hover:opacity-80 ${d.value === 0 ? "bg-zinc-200 dark:bg-zinc-800" : "bg-gradient-to-t from-indigo-500 to-violet-500"}`}
+              className={`w-full rounded-t-md transition-opacity group-hover:opacity-80 ${d.value === 0 ? "bg-zinc-200 dark:bg-zinc-800" : "bg-gradient-to-t from-cyan-400 via-violet-500 to-fuchsia-500"}`}
               style={{ height: d.value === 0 ? 2 : `${Math.max(3, (d.value / max) * 100)}%` }}
             />
             {d.value > 0 && (
@@ -97,7 +97,7 @@ export function HBars({ data, total }: { data: { label: string; value: number }[
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"
+              className="h-full rounded-full bg-brand"
               style={{ width: `${Math.max(2, (d.value / max) * 100)}%` }}
             />
           </div>
@@ -114,8 +114,8 @@ export function ScoreRing({ value, grade, size = 168 }: { value: number; grade: 
     <svg viewBox="0 0 160 160" width={size} height={size} role="img" aria-label={`Score ${value} out of 100`}>
       <defs>
         <linearGradient id="scoreGradient" x1="0" x2="1" y1="0" y2="1">
-          <stop offset="0%" stopColor="#6366f1" />
-          <stop offset="50%" stopColor="#a855f7" />
+          <stop offset="0%" stopColor="#22d3ee" />
+          <stop offset="50%" stopColor="#8b5cf6" />
           <stop offset="100%" stopColor="#ec4899" />
         </linearGradient>
       </defs>
@@ -128,8 +128,11 @@ export function ScoreRing({ value, grade, size = 168 }: { value: number; grade: 
         stroke="url(#scoreGradient)"
         strokeWidth="12"
         strokeLinecap="round"
-        strokeDasharray={`${(value / 100) * c} ${c}`}
+        strokeDasharray={c}
+        strokeDashoffset={c * (1 - value / 100)}
         transform="rotate(-90 80 80)"
+        className="ring-draw"
+        style={{ ["--ring-len" as string]: c, filter: "drop-shadow(0 0 6px rgb(139 92 246 / 0.45))" }}
       />
       <text x="80" y="82" textAnchor="middle" className="fill-zinc-900 text-[40px] font-bold dark:fill-zinc-50">
         {value}

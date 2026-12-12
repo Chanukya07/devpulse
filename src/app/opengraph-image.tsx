@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { LOGO_DATA_URI, OG_BG } from "@/lib/brand";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -15,13 +16,19 @@ export default function Image() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(135deg, #0b0b12 0%, #1e1b4b 55%, #4c1d95 100%)",
+          background: OG_BG,
           color: "white",
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ fontSize: 96, fontWeight: 800 }}>DevPulse</div>
-        <div style={{ fontSize: 40, color: "#c4b5fd", marginTop: 12 }}>Your GitHub, as a report card</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 32 }}>
+          <img src={LOGO_DATA_URI} width={120} height={120} alt="" />
+          <div style={{ display: "flex", fontSize: 104, fontWeight: 800 }}>
+            <span>Dev</span>
+            <span style={{ backgroundImage: "linear-gradient(90deg, #22d3ee, #a78bfa, #f472b6)", backgroundClip: "text", color: "transparent" }}>Pulse</span>
+          </div>
+        </div>
+        <div style={{ fontSize: 40, color: "#c4b5fd", marginTop: 20, display: "flex" }}>Your GitHub, as a report card</div>
       </div>
     ),
     size,

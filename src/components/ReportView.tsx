@@ -2,14 +2,16 @@
 import Link from "next/link";
 import { Bars, Donut, HBars, ScoreRing } from "@/components/Charts";
 import { ShareButtons } from "@/components/ShareButtons";
+import { CountUp } from "@/components/CountUp";
+import { PulseLine } from "@/components/PulseLine";
 import { compact, monthYear, relativeDays } from "@/lib/format";
 import type { Report } from "@/lib/types";
 
-function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
+function Stat({ label, value, num, hint, i = 0 }: { label: string; value?: string; num?: number; hint?: string; i?: number }) {
   return (
-    <div className="card !p-4">
+    <div className="card card-glow rise !p-4" style={{ ["--i" as string]: i }}>
       <div className="text-xs font-medium uppercase tracking-wide text-zinc-500">{label}</div>
-      <div className="mt-1 text-2xl font-semibold tabular-nums">{value}</div>
+      <div className="mt-1 text-2xl font-semibold tabular-nums">{num !== undefined ? <CountUp value={num} /> : value}</div>
       {hint && <div className="mt-0.5 text-xs text-zinc-500">{hint}</div>}
     </div>
   );
@@ -17,7 +19,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
 
 function Section({ title, subtitle, children, className = "" }: { title: string; subtitle?: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`card ${className}`}>
+    <section className={`card rise ${className}`}>
       <h2 className="font-semibold">{title}</h2>
       {subtitle && <p className="mt-0.5 text-sm text-zinc-500">{subtitle}</p>}
       <div className="mt-5">{children}</div>
@@ -41,7 +43,7 @@ function Highlights({ report }: { report: Report }) {
     { label: "Busiest day", value: busiest && busiest.value ? `${busiest.label} · ${busiest.value} events` : "—" },
   ];
   return (
-    <div className="card col-span-2 !p-4 sm:col-span-3">
+    <div className="card rise col-span-2 !p-4 sm:col-span-3" style={{ ["--i" as string]: 6 }}>
       <div className="text-xs font-medium uppercase tracking-wide text-zinc-500">Highlights</div>
       <dl className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2">
         {items.map((i) => (
@@ -63,11 +65,15 @@ export function ReportView({ report }: { report: Report }) {
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6">
       {/* Profile header */}
-      <section className="card flex flex-col gap-6 sm:flex-row sm:items-center">
-        <img src={user.avatarUrl} alt={`${user.login}'s avatar`} width={112} height={112} className="h-28 w-28 rounded-2xl border border-zinc-200 dark:border-zinc-800" />
+      <section className="card rise overflow-hidden !pb-0">
+       <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+        <div className="relative shrink-0 self-start sm:self-auto">
+          <div className="bg-brand absolute -inset-1 rounded-[1.35rem] opacity-80 blur-md" aria-hidden />
+          <img src={user.avatarUrl} alt={`${user.login}'s avatar`} width={112} height={112} className="relative h-28 w-28 rounded-2xl border-2 border-white dark:border-zinc-900" />
+        </div>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-2xl font-bold sm:text-3xl">{user.name ?? user.login}</h1>
-          <a href={user.htmlUrl} target="_blank" rel="noreferrer" className="text-zinc-500 hover:text-indigo-500">
+          <a href={user.htmlUrl} target="_blank" rel="noreferrer" className="text-zinc-500 hover:text-violet-500">
             @{user.login}
           </a>
           {user.bio && <p className="mt-2 max-w-2xl text-zinc-700 dark:text-zinc-300">{user.bio}</p>}
@@ -75,12 +81,12 @@ export function ReportView({ report }: { report: Report }) {
             {user.company && <span>🏢 {user.company}</span>}
             {user.location && <span>📍 {user.location}</span>}
             {blogHref && (
-              <a href={blogHref} target="_blank" rel="noreferrer nofollow" className="hover:text-indigo-500">
+              <a href={blogHref} target="_blank" rel="noreferrer nofollow" className="hover:text-violet-500">
                 🔗 {user.blog}
               </a>
             )}
             {user.twitter && (
-              <a href={`https://x.com/${user.twitter}`} target="_blank" rel="noreferrer" className="hover:text-indigo-500">
+              <a href={`https://x.com/${user.twitter}`} target="_blank" rel="noreferrer" className="hover:text-violet-500">
                 𝕏 @{user.twitter}
               </a>
             )}
@@ -89,9 +95,17 @@ export function ReportView({ report }: { report: Report }) {
         </div>
         <div className="flex flex-col gap-2 sm:items-end">
           <ShareButtons login={user.login} score={score.total} />
-          <Link href={`/compare?a=${user.login}`} className="text-sm text-indigo-600 hover:underline dark:text-indigo-400">
+          <Link href={`/compare?a=${user.login}`} className="text-sm text-violet-600 hover:underline dark:text-violet-400">
             Compare with someone →
           </Link>
+        </div>
+       </div>
+        <div className="-mx-5 mt-5 border-t border-[var(--glass-border)] sm:-mx-6">
+          <div className="flex items-center justify-between px-5 pt-2.5 text-[11px] font-medium uppercase tracking-wider text-zinc-500 sm:px-6">
+            <span>Pulse · last 30 days</span>
+            <span className="tabular-nums">{activity.daily.reduce((a, d) => a + d.value, 0)} events</span>
+          </div>
+          <PulseLine values={activity.daily.map((d) => d.value)} height={64} />
         </div>
       </section>
 
@@ -110,7 +124,7 @@ export function ReportView({ report }: { report: Report }) {
                     <span className="font-medium tabular-nums">{p.value}</span>
                   </div>
                   <div className="h-1.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-                    <div className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-pink-500" style={{ width: `${Math.max(2, p.value)}%` }} />
+                    <div className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-violet-500 to-fuchsia-500" style={{ width: `${Math.max(2, p.value)}%` }} />
                   </div>
                   <div className="mt-0.5 text-xs text-zinc-500">{p.detail}</div>
                 </li>
@@ -119,12 +133,12 @@ export function ReportView({ report }: { report: Report }) {
           </div>
         </Section>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:col-span-3 lg:content-start">
-          <Stat label="Total stars" value={compact(stats.totalStars)} hint="on original repos" />
-          <Stat label="Followers" value={compact(user.followers)} hint={`following ${compact(user.following)}`} />
-          <Stat label="Public repos" value={compact(user.publicRepos)} hint={`${stats.originalRepos} original · ${stats.forkedRepos} forks`} />
-          <Stat label="Total forks" value={compact(stats.totalForks)} hint="of their projects" />
-          <Stat label="Active days" value={String(activity.activeDays)} hint="last 13 weeks" />
-          <Stat label="Last active" value={activity.lastActive ? relativeDays(activity.lastActive, now) : "—"} hint="public activity" />
+          <Stat i={1} label="Total stars" num={stats.totalStars} hint="on original repos" />
+          <Stat i={2} label="Followers" num={user.followers} hint={`following ${compact(user.following)}`} />
+          <Stat i={3} label="Public repos" num={user.publicRepos} hint={`${stats.originalRepos} original · ${stats.forkedRepos} forks`} />
+          <Stat i={4} label="Total forks" num={stats.totalForks} hint="of their projects" />
+          <Stat i={5} label="Active days" num={activity.activeDays} hint="last 13 weeks" />
+          <Stat i={6} label="Last active" value={activity.lastActive ? relativeDays(activity.lastActive, now) : "—"} hint="public activity" />
           <Highlights report={report} />
         </div>
       </div>
@@ -184,14 +198,14 @@ export function ReportView({ report }: { report: Report }) {
                 href={r.url}
                 target="_blank"
                 rel="noreferrer"
-                className="group flex flex-col rounded-xl border border-zinc-200 p-4 transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md dark:border-zinc-800 dark:hover:border-indigo-700"
+                className="card-glow group relative flex flex-col rounded-xl border border-[var(--glass-border)] bg-white/60 p-4 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-500/10 dark:bg-white/[0.03]"
               >
-                <div className="truncate font-semibold text-indigo-600 group-hover:underline dark:text-indigo-400">{r.name}</div>
+                <div className="truncate font-semibold text-violet-600 group-hover:underline dark:text-violet-400">{r.name}</div>
                 <p className="mt-1 line-clamp-2 flex-1 text-sm text-zinc-600 dark:text-zinc-400">{r.description ?? "No description"}</p>
                 {r.topics.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-1">
                     {r.topics.map((t) => (
-                      <span key={t} className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                      <span key={t} className="rounded-full bg-violet-50 px-2 py-0.5 text-xs text-violet-700 dark:bg-violet-950 dark:text-violet-300">
                         {t}
                       </span>
                     ))}
@@ -235,7 +249,7 @@ export function ReportError({ message, code }: { message: string; code: string }
       </div>
       <h1 className="text-2xl font-bold">{code === "RATE_LIMITED" ? "Slow down a little" : "Couldn't build that report"}</h1>
       <p className="mt-2 text-zinc-600 dark:text-zinc-400">{message}</p>
-      <Link href="/" className="mt-6 inline-block rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-4 py-2 font-medium text-white">
+      <Link href="/" className="mt-6 inline-block rounded-xl bg-brand px-4 py-2 font-medium text-white">
         Search another profile
       </Link>
     </div>

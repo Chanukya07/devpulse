@@ -28,9 +28,9 @@ const ROWS: Row[] = [
 
 function Head({ r, winner }: { r: Report; winner: boolean }) {
   return (
-    <div className={`card flex flex-col items-center text-center ${winner ? "ring-2 ring-violet-500" : ""}`}>
+    <div className={`card rise flex flex-col items-center text-center ${winner ? "ring-2 ring-fuchsia-500/70 shadow-xl shadow-fuchsia-500/15" : ""}`}>
       <img src={r.user.avatarUrl} alt="" width={72} height={72} className="h-18 w-18 rounded-2xl" />
-      <Link href={`/u/${r.user.login}`} className="mt-3 font-semibold hover:text-indigo-500">
+      <Link href={`/u/${r.user.login}`} className="mt-3 font-semibold hover:text-violet-500">
         {r.user.name ?? r.user.login}
       </Link>
       <div className="text-sm text-zinc-500">@{r.user.login}</div>

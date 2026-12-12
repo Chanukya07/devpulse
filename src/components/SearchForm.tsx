@@ -25,7 +25,7 @@ export function SearchForm({ size = "lg", autoFocus = false }: { size?: "lg" | "
   return (
     <form onSubmit={submit} className="w-full" role="search">
       <div
-        className={`flex items-center gap-2 rounded-2xl border border-zinc-200 bg-white shadow-sm transition focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-500/15 dark:border-zinc-800 dark:bg-zinc-900 ${big ? "p-2" : "p-1"}`}
+        className={`flex items-center gap-2 rounded-2xl border border-[var(--glass-border)] bg-white/85 shadow-lg shadow-violet-500/5 backdrop-blur-xl transition focus-within:border-violet-400 focus-within:ring-4 focus-within:ring-violet-500/15 dark:bg-zinc-900/80 ${big ? "p-2" : "p-1"}`}
       >
         <span className={`pl-3 text-zinc-400 ${big ? "text-lg" : "text-sm"}`}>github.com/</span>
         <input
@@ -42,7 +42,7 @@ export function SearchForm({ size = "lg", autoFocus = false }: { size?: "lg" | "
         <button
           type="submit"
           disabled={pending}
-          className={`rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 font-medium text-white shadow transition hover:opacity-90 disabled:opacity-60 ${big ? "px-5 py-2.5" : "px-3 py-1.5 text-sm"}`}
+          className={`rounded-xl bg-brand font-medium text-white shadow transition hover:opacity-90 disabled:opacity-60 ${big ? "px-5 py-2.5" : "px-3 py-1.5 text-sm"}`}
         >
           {pending ? "Loading…" : big ? "Generate report" : "Go"}
         </button>

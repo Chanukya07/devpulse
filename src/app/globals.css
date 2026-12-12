@@ -9,20 +9,122 @@
 
 :root {
   color-scheme: light;
+  --glass: rgb(255 255 255 / 0.72);
+  --glass-border: rgb(24 24 27 / 0.08);
+  --aurora-a: rgb(34 211 238 / 0.18);
+  --aurora-b: rgb(139 92 246 / 0.16);
+  --aurora-c: rgb(236 72 153 / 0.12);
 }
 .dark {
   color-scheme: dark;
+  --glass: rgb(24 24 27 / 0.55);
+  --glass-border: rgb(255 255 255 / 0.08);
+  --aurora-a: rgb(34 211 238 / 0.14);
+  --aurora-b: rgb(139 92 246 / 0.2);
+  --aurora-c: rgb(236 72 153 / 0.12);
 }
 
 body {
-  @apply bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100;
+  @apply bg-zinc-50 text-zinc-900 dark:bg-[#07070b] dark:text-zinc-100;
+}
+
+/* Soft moving colour behind every page */
+.aurora {
+  position: fixed;
+  inset: -20% -10% auto -10%;
+  height: 80vh;
+  z-index: -1;
+  pointer-events: none;
+  filter: blur(60px);
+  background:
+    radial-gradient(40% 50% at 20% 30%, var(--aurora-a), transparent 70%),
+    radial-gradient(35% 45% at 70% 20%, var(--aurora-b), transparent 70%),
+    radial-gradient(30% 40% at 50% 60%, var(--aurora-c), transparent 70%);
+  animation: aurora 22s ease-in-out infinite alternate;
+}
+@keyframes aurora {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(3%, 4%, 0) scale(1.06); }
+  100% { transform: translate3d(-3%, 2%, 0) scale(1); }
 }
 
 @utility card {
-  @apply rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/70 sm:p-6;
+  position: relative;
+  border-radius: 1.25rem;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  padding: 1.25rem;
+  backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
+  @variant sm { padding: 1.5rem; }
+}
+
+/* Gradient outline that appears on hover */
+@utility card-glow {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, #22d3ee, #8b5cf6, #ec4899);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+  }
+  &:hover::before { opacity: 1; }
+}
+
+@utility text-gradient {
+  background: linear-gradient(90deg, #06b6d4, #8b5cf6 50%, #ec4899);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-brand {
+  background: linear-gradient(120deg, #06b6d4, #8b5cf6 50%, #ec4899);
 }
 
 @utility bg-grid {
   background-image: radial-gradient(circle at 1px 1px, rgb(113 113 122 / 0.18) 1px, transparent 0);
   background-size: 24px 24px;
+}
+
+/* Entrance animation, staggered with --i */
+@utility rise {
+  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Score ring draws on */
+.ring-draw { animation: ring-draw 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes ring-draw { from { stroke-dashoffset: var(--ring-len); } }
+
+/* Logo */
+.logo-trace {
+  stroke-dasharray: 60;
+  animation: logo-trace 2.8s ease-in-out infinite;
+}
+@keyframes logo-trace {
+  0% { stroke-dashoffset: 60; }
+  45%, 100% { stroke-dashoffset: 0; }
+}
+.logo-ping { transform-origin: 33.5px 20px; animation: logo-ping 2.8s ease-out infinite; }
+@keyframes logo-ping {
+  0%, 40% { transform: scale(0.4); opacity: 0.4; }
+  55% { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora, .logo-trace, .logo-ping, .ring-draw { animation: none; }
+  .rise { animation: none; }
 }
